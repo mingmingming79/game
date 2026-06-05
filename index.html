@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이력서 RPG 방탈출 게임</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Malgun Gothic", sans-serif;
+      background: linear-gradient(135deg, #c7f9cc, #bde0fe, #ffc8dd);
+      color: #2b2b2b;
+      overflow-x: hidden;
+    }
+    .game {
+      max-width: 980px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 24px 16px 50px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,.88);
+      border: 4px solid #7bdff2;
+      border-radius: 22px;
+      padding: 14px 18px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.12);
+      margin-bottom: 18px;
+    }
+    .title {
+      font-weight: 900;
+      font-size: 21px;
+      color: #277da1;
+    }
+    .status {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      font-weight: 800;
+    }
+    .pill {
+      background: #fff3b0;
+      border: 2px solid #ffd166;
+      border-radius: 999px;
+      padding: 7px 12px;
+    }
+    .screen {
+      display: none;
+      background: rgba(255,255,255,.94);
+      border: 5px solid #ffafcc;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 14px 32px rgba(0,0,0,.15);
+      animation: pop .25s ease;
+    }
+    .screen.active { display: block; }
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(12px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    h1 {
+      margin: 8px 0 12px;
+      font-size: 40px;
+      color: #ff5f91;
+      text-align: center;
+    }
+    h2 {
+      margin-top: 0;
+      color: #2d8fd5;
+      font-size: 30px;
+    }
+    p, li {
+      font-size: 18px;
+      line-height: 1.7;
+    }
+    .hero-img {
+      font-size: 78px;
+      text-align: center;
+      letter-spacing: 8px;
+      margin-bottom: 10px;
+    }
+    .npc {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: #f8f9fa;
+      border: 3px solid #bde0fe;
+      border-radius: 20px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+    .npc-face {
+      font-size: 54px;
+      flex: 0 0 auto;
+    }
+    .speech {
+      background: white;
+      border-radius: 18px;
+      padding: 14px 16px;
+      border: 2px solid #dee2e6;
+      width: 100%;
+    }
+    .quest-box, .resume-box, .notice-box {
+      background: #fffaf0;
+      border: 3px solid #ffd166;
+      border-radius: 18px;
+      padding: 18px;
+      line-height: 1.8;
+      margin: 16px 0;
+      font-size: 17px;
+    }
+    .choice label {
+      display: block;
+      margin: 10px 0;
+      background: #f5fbff;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 2px solid #c6e9ff;
+      cursor: pointer;
+      font-size: 17px;
+    }
+    .choice label:hover { background: #e7f6ff; }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 13px;
+      border-radius: 13px;
+      border: 2px solid #bde0fe;
+      font-size: 16px;
+      margin: 6px 0 12px;
+      background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    button {
+      border: none;
+      background: #ff6b9d;
+      color: white;
+      padding: 14px 23px;
+      border-radius: 999px;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #d94d7c;
+      margin: 8px 6px 0 0;
+    }
+    button.secondary {
+      background: #4dabf7;
+      box-shadow: 0 6px 0 #1c7ed6;
+    }
+    button.green {
+      background: #52b788;
+      box-shadow: 0 6px 0 #2d6a4f;
+    }
+    button:hover { transform: translateY(1px); }
+    .result {
+      margin-top: 15px;
+      font-weight: 900;
+      font-size: 18px;
+    }
+    .success { color: #168039; }
+    .fail { color: #d62828; }
+    .hint {
+      display: none;
+      margin-top: 14px;
+      background: #e9f5db;
+      border: 3px solid #95d5b2;
+      border-radius: 16px;
+      padding: 14px;
+      color: #2d6a4f;
+      font-weight: 800;
+      line-height: 1.6;
+    }
+    .code-board {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 22px 0;
+      flex-wrap: wrap;
+    }
+    .code-num {
+      width: 74px;
+      height: 74px;
+      background: #fff;
+      border: 4px solid #ff9fbc;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      font-weight: 900;
+      color: #ff5f91;
+    }
+    .map {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .map-step {
+      background: #f1f3f5;
+      border: 3px solid #ced4da;
+      border-radius: 18px;
+      padding: 14px 8px;
+      text-align: center;
+      font-weight: 900;
+      color: #868e96;
+    }
+    .map-step.clear {
+      background: #d8f3dc;
+      border-color: #52b788;
+      color: #2d6a4f;
+    }
+    .map-step.now {
+      background: #fff3b0;
+      border-color: #ffd166;
+      color: #8a5a00;
+    }
+    .stamp {
+      display: inline-block;
+      font-size: 24px;
+      background: #d8f3dc;
+      border: 3px solid #52b788;
+      color: #2d6a4f;
+      border-radius: 18px;
+      padding: 8px 15px;
+      margin-top: 8px;
+      font-weight: 900;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 18px;
+      color: #555;
+      font-size: 14px;
+    }
+    @media (max-width: 720px) {
+      h1 { font-size: 30px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .map { grid-template-columns: repeat(2, 1fr); }
+      .screen { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game">
+    <div class="topbar">
+      <div class="title">🎮 이력서 RPG : 최종 면접장으로 가는 길</div>
+      <div class="status">
+        <span class="pill">LV.1 예비 지원자</span>
+        <span class="pill">획득 코드: <span id="topCode">????</span></span>
+      </div>
+    </div>
+
+    <div class="map">
+      <div id="map0" class="map-step now">🏰 시작</div>
+      <div id="map1" class="map-step">📄 미션1</div>
+      <div id="map2" class="map-step">🧩 미션2</div>
+      <div id="map3" class="map-step">🏦 미션3</div>
+      <div id="map4" class="map-step">✏️ 미션4</div>
+      <div id="map5" class="map-step">🔐 최종문</div>
+      <div id="map6" class="map-step">🎉 성공</div>
+      <div class="map-step">🐰 NPC</div>
+    </div>
+
+    <section id="screen0" class="screen active">
+      <div class="hero-img">🐰💼🐥</div>
+      <h1>최종 면접장에 입장하라!</h1>
+      <div class="npc">
+        <div class="npc-face">🧙‍♀️</div>
+        <div class="speech">
+          <strong>취업요정 민지쌤</strong><br>
+          면접장 문이 잠겨 있어요. 이력서 마을의 4개 퀘스트를 해결하면 입장 코드가 완성됩니다.
+        </div>
+      </div>
+      <div class="quest-box">
+        <strong>게임 목표</strong><br>
+        ① 잘못된 이력서 수정하기<br>
+        ② 이력서 구성요소 순서 배열하기<br>
+        ③ 기업이 원하는 인재 찾기<br>
+        ④ 나만의 이력서 완성하기<br><br>
+        오답을 2번 이상 선택하면 힌트가 열립니다.
+      </div>
+      <button onclick="goScreen(1)" class="green">퀘스트 시작하기 ▶</button>
+    </section>
+
+    <section id="screen1" class="screen">
+      <h2>📄 미션 1. 오류의 숲을 탈출하라!</h2>
+      <div class="npc">
+        <div class="npc-face">🦊</div>
+        <div class="speech">
+          이력서 숲에 잘못된 정보가 숨어 있어요. 틀린 내용을 찾아야 다음 길이 열립니다!
+        </div>
+      </div>
+      <div class="resume-box">
+        <strong>&lt;수상한 이력서&gt;</strong><br>
+        이름: 김취업<br>
+        생년월일: 2010.03.15<br>
+        연락처: 없음<br>
+        이메일: kim@<br>
+        학력사항: 초등학교 졸업<br>
+        자격증: 운전면허 1종 보통<br>
+        희망직무: 은행원
+      </div>
+      <p>잘못된 내용은 총 몇 개일까요?</p>
+      <div class="choice">
+        <label><input type="radio" name="q1" value="3"> 3개</label>
+        <label><input type="radio" name="q1" value="4"> 4개</label>
+        <label><input type="radio" name="q1" value="5"> 5개</label>
+        <label><input type="radio" name="q1" value="6"> 6개</label>
+      </div>
+      <button onclick="checkQ1()">제출하기</button>
+      <div id="hint1" class="hint">💡 힌트: 연락처와 이메일은 반드시 정확해야 해요. 또 고등학생에게 맞지 않는 학력·자격증 정보도 확인해 보세요.</div>
+      <div id="r1" class="result"></div>
+    </section>
+
+    <section id="screen2" class="screen">
+      <h2>🧩 미션 2. 구성요소 퍼즐 동굴</h2>
+      <div class="npc">
+        <div class="npc-face">🐻</div>
+        <div class="speech">
+          이력서 조각들이 뒤섞였어요. 일반적인 이력서 흐름에 맞게 순서를 배열해 주세요.
+        </div>
+      </div>
+      <div class="notice-box">
+        ① 자격증　② 인적사항　③ 자기소개　④ 학력사항　⑤ 희망직무
+      </div>
+      <p>올바른 순서를 숫자로 입력하세요. 예: 12345</p>
+      <input type="text" id="q2" placeholder="정답 입력">
+      <button onclick="checkQ2()">제출하기</button>
+      <div id="hint2" class="hint">💡 힌트: 이력서는 보통 ‘나를 확인할 수 있는 기본 정보’가 먼저 오고, 그다음 학교 정보와 역량 정보가 이어져요.</div>
+      <div id="r2" class="result"></div>
+    </section>
+
+    <section id="screen3" class="screen">
+      <h2>🏦 미션 3. 채용공고 성의 문지기</h2>
+      <div class="npc">
+        <div class="npc-face">🐱</div>
+        <div class="speech">
+          기업은 아무나 뽑지 않아요. 채용공고와 가장 잘 맞는 지원자를 찾아야 합니다.
+        </div>
+      </div>
+      <div class="notice-box">
+        <strong>[충남은행 채용공고]</strong><br>
+        우대사항: 컴퓨터활용능력, 전산회계 2급 이상, 서비스 마인드, 금융 관련 활동 경험
+      </div>
+      <div class="resume-box">
+        <strong>지원자 A</strong><br>
+        바리스타 자격증, 제과제빵 기능사
+      </div>
+      <div class="resume-box">
+        <strong>지원자 B</strong><br>
+        컴퓨터활용능력 2급, 전산회계 1급, 금융동아리 활동
+      </div>
+      <p>가장 적합한 지원자는?</p>
+      <div class="choice">
+        <label><input type="radio" name="q3" value="A"> 지원자 A</label>
+        <label><input type="radio" name="q3" value="B"> 지원자 B</label>
+      </div>
+      <button onclick="checkQ3()">제출하기</button>
+      <div id="hint3" class="hint">💡 힌트: 채용공고의 우대사항과 지원자의 자격증·활동 경험이 얼마나 연결되는지 비교해 보세요.</div>
+      <div id="r3" class="result"></div>
+    </section>
+
+    <section id="screen4" class="screen">
+      <h2>✏️ 미션 4. 나만의 이력서 제작소</h2>
+      <div class="npc">
+        <div class="npc-face">🐶</div>
+        <div class="speech">
+          이제 여러분의 차례예요. 나의 진로에 맞는 미니 이력서를 완성하면 마지막 코드가 열립니다.
+        </div>
+      </div>
+      <label>성명</label>
+      <input type="text" id="name">
+      <label>희망직무</label>
+      <input type="text" id="job">
+      <label>희망기업</label>
+      <input type="text" id="company">
+      <label>취득 자격증 / 취득 예정 자격증</label>
+      <input type="text" id="cert">
+      <label>나의 강점</label>
+      <textarea id="strength" placeholder="예: 꼼꼼함, 책임감, 회계 프로그램 활용 능력 등"></textarea>
+      <button onclick="checkQ4()">작성 완료</button>
+      <div id="hint4" class="hint">💡 힌트: 자격증이 아직 없어도 괜찮아요. ‘취득 예정 자격증’이나 ‘준비 중인 역량’을 적어도 됩니다.</div>
+      <div id="r4" class="result"></div>
+    </section>
+
+    <section id="screen5" class="screen">
+      <h2>🔐 최종 미션. 면접장 입장문</h2>
+      <div class="npc">
+        <div class="npc-face">🦁</div>
+        <div class="speech">
+          나는 최종 면접장의 문지기다! 지금까지 얻은 네 자리 코드를 입력하라.
+        </div>
+      </div>
+      <div class="code-board">
+        <div class="code-num" id="c1">?</div>
+        <div class="code-num" id="c2">?</div>
+        <div class="code-num" id="c3">?</div>
+        <div class="code-num" id="c4">?</div>
+      </div>
+      <input type="text" id="finalCode" placeholder="최종 코드 입력">
+      <button onclick="checkFinal()">면접장 입장하기</button>
+      <div id="hint5" class="hint">💡 힌트: 각 미션 성공 후 열린 숫자를 위에서부터 순서대로 입력하세요.</div>
+      <div id="finalResult" class="result"></div>
+    </section>
+
+    <section id="screen6" class="screen">
+      <div class="hero-img">🎉🐰🏆🐥🎉</div>
+      <h1>면접장 입장 성공!</h1>
+      <div class="npc">
+        <div class="npc-face">🧙‍♀️</div>
+        <div class="speech">
+          축하합니다! 여러분은 이력서의 구성요소를 이해하고, 기업에 맞는 이력서 작성의 첫걸음을 통과했습니다.
+        </div>
+      </div>
+      <div class="quest-box">
+        <strong>오늘의 획득 능력</strong><br>
+        ✅ 이력서 오류 찾기<br>
+        ✅ 이력서 구성요소 이해하기<br>
+        ✅ 채용공고 분석하기<br>
+        ✅ 나만의 이력서 작성하기
+      </div>
+      <button onclick="location.reload()" class="secondary">처음부터 다시 하기</button>
+    </section>
+
+    <div class="footer">
+      교사용 정답: 미션1=5개 / 미션2=24153 / 미션3=B / 최종코드=5427
+    </div>
+  </div>
+
+  <script>
+    const codes = ["?", "?", "?", "?"];
+    const wrong = { q1: 0, q2: 0, q3: 0, q4: 0, final: 0 };
+
+    function updateCode() {
+      const text = codes.join("");
+      document.getElementById("topCode").textContent = text;
+      ["c1","c2","c3","c4"].forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = codes[i];
+      });
+    }
+
+    function setMap(n) {
+      for (let i = 0; i <= 6; i++) {
+        const el = document.getElementById("map" + i);
+        if (!el) continue;
+        el.className = "map-step";
+        if (i < n) el.classList.add("clear");
+        if (i === n) el.classList.add("now");
+      }
+    }
+
+    function goScreen(n) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("screen" + n).classList.add("active");
+      setMap(n);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showHint(key, id) {
+      wrong[key]++;
+      if (wrong[key] >= 2) {
+        document.getElementById(id).style.display = "block";
+      }
+    }
+
+    function nextButton(n) {
+      return `<br><button class="green" onclick="goScreen(${n})">다음 미션으로 이동 ▶</button>`;
+    }
+
+    function checkQ1() {
+      const answer = document.querySelector('input[name="q1"]:checked');
+      const r = document.getElementById("r1");
+      if (!answer) {
+        r.textContent = "답을 선택해 주세요.";
+        r.className = "result fail";
+        return;
+      }
+      if (answer.value === "5") {
+        codes[0] = "5";
+        updateCode();
+        r.innerHTML = "정답! 첫 번째 코드 <span class='stamp'>5</span> 획득!" + nextButton(2);
+        r.className = "result success";
+      } else {
+        showHint("q1", "hint1");
+        r.textContent = "아쉬워요! 다시 확인해 보세요.";
+        r.className = "result fail";
+      }
+    }
+
+    function checkQ2() {
+      const value = document.getElementById("q2").value.replaceAll(" ", "");
+      const r = document.getElementById("r2");
+      if (value === "24153") {
+        codes[1] = "4";
+        updateCode();
+        r.innerHTML = "정답! 두 번째 코드 <span class='stamp'>4</span> 획득!" + nextButton(3);
+        r.className = "result success";
+      } else {
+        showHint("q2", "hint2");
+        r.textContent = "순서를 다시 생각해 보세요.";
+        r.className = "result fail";
+      }
+    }
+
+    function checkQ3() {
+      const answer = document.querySelector('input[name="q3"]:checked');
+      const r = document.getElementById("r3");
+      if (!answer) {
+        r.textContent = "답을 선택해 주세요.";
+        r.className = "result fail";
+        return;
+      }
+      if (answer.value === "B") {
+        codes[2] = "2";
+        updateCode();
+        r.innerHTML = "정답! 세 번째 코드 <span class='stamp'>2</span> 획득!" + nextButton(4);
+        r.className = "result success";
+      } else {
+        showHint("q3", "hint3");
+        r.textContent = "채용공고와 지원자의 역량을 다시 비교해 보세요.";
+        r.className = "result fail";
+      }
+    }
+
+    function checkQ4() {
+      const ids = ["name", "job", "company", "cert", "strength"];
+      const filled = ids.every(id => document.getElementById(id).value.trim().length > 0);
+      const r = document.getElementById("r4");
+      if (filled) {
+        codes[3] = "7";
+        updateCode();
+        r.innerHTML = "작성 완료! 마지막 코드 <span class='stamp'>7</span> 획득!" + nextButton(5);
+        r.className = "result success";
+      } else {
+        showHint("q4", "hint4");
+        r.textContent = "모든 칸을 작성해야 마지막 코드가 열립니다.";
+        r.className = "result fail";
+      }
+    }
+
+    function checkFinal() {
+      const value = document.getElementById("finalCode").value.trim();
+      const r = document.getElementById("finalResult");
+      if (value === "5427") {
+        r.innerHTML = "문이 열렸습니다! 🎉" + nextButton(6);
+        r.className = "result success";
+      } else {
+        showHint("final", "hint5");
+        r.textContent = "문이 열리지 않았어요. 획득한 코드를 다시 확인해 보세요.";
+        r.className = "result fail";
+      }
+    }
+
+    updateCode();
+  </script>
+</body>
+</html>
